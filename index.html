@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Talk to Someone, Just to Feel Heard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ── Reset & Variables ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream:   #faf6f1;
+      --warm:    #f3ece3;
+      --peach:   #e8c9b0;
+      --rose:    #c97b63;
+      --rose-dk: #a8634e;
+      --clay:    #7a4f3a;
+      --text:    #3b2b22;
+      --muted:   #8a6f62;
+      --card:    #fffcf8;
+      --shadow:  rgba(120, 70, 50, 0.12);
+
+      --font-display: 'Lora', Georgia, serif;
+      --font-body:    'DM Sans', system-ui, sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--cream);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 1rem;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* ── Ambient background ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 20% 20%, rgba(232, 201, 176, 0.35) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 60% at 80% 75%, rgba(201, 123, 99, 0.12) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Grain texture overlay ── */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+      background-size: 200px 200px;
+      opacity: 0.5;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Layout wrapper ── */
+    .page { position: relative; z-index: 1; }
+
+    /* ── Nav ── */
+    nav {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 1.5rem 2rem;
+    }
+
+    .nav-logo {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-style: italic;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+    }
+
+    /* ── Hero ── */
+    .hero {
+      min-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 4rem 1.5rem 5rem;
+      gap: 2rem;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(201, 123, 99, 0.1);
+      border: 1px solid rgba(201, 123, 99, 0.25);
+      color: var(--rose);
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 0.4rem 1rem;
+      border-radius: 100px;
+      opacity: 0;
+      animation: fadeUp 0.8s ease 0.2s forwards;
+    }
+
+    .hero-eyebrow span { font-size: 0.9rem; }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.4rem, 6vw, 4.2rem);
+      font-weight: 500;
+      line-height: 1.18;
+      color: var(--text);
+      max-width: 14ch;
+      opacity: 0;
+      animation: fadeUp 0.9s ease 0.4s forwards;
+    }
+
+    .hero-title em {
+      font-style: italic;
+      color: var(--rose);
+    }
+
+    .hero-subtitle {
+      font-size: clamp(1rem, 2.5vw, 1.15rem);
+      color: var(--muted);
+      max-width: 42ch;
+      font-weight: 300;
+      opacity: 0;
+      animation: fadeUp 0.9s ease 0.6s forwards;
+    }
+
+    /* ── CTA Button ── */
+    .btn-talk {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      background: var(--rose);
+      color: #fff;
+      font-family: var(--font-body);
+      font-size: 1.05rem;
+      font-weight: 500;
+      padding: 1rem 2.4rem;
+      border: none;
+      border-radius: 100px;
+      cursor: pointer;
+      box-shadow: 0 4px 24px rgba(201, 123, 99, 0.35), 0 1px 4px rgba(120, 70, 50, 0.1);
+      transition: transform 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+      opacity: 0;
+      animation: fadeUp 0.9s ease 0.8s forwards;
+      letter-spacing: 0.01em;
+      outline-offset: 4px;
+    }
+
+    .btn-talk:hover {
+      background: var(--rose-dk);
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 8px 36px rgba(201, 123, 99, 0.45), 0 2px 8px rgba(120, 70, 50, 0.12);
+    }
+
+    .btn-talk:active {
+      transform: translateY(-1px) scale(1.01);
+    }
+
+    /* Pulse ring */
+    .btn-talk::before {
+      content: '';
+      position: absolute;
+      inset: -3px;
+      border-radius: 100px;
+      border: 2px solid rgba(201, 123, 99, 0.4);
+      animation: pulseRing 2.2s ease-in-out infinite;
+    }
+
+    .btn-icon { font-size: 1.2rem; }
+
+    .hero-note {
+      font-size: 0.82rem;
+      color: var(--muted);
+      opacity: 0;
+      animation: fadeUp 0.9s ease 1s forwards;
+    }
+
+    /* ── Section shared ── */
+    section {
+      padding: 5rem 1.5rem;
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .section-label {
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--rose);
+      margin-bottom: 1.2rem;
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+      font-weight: 500;
+      line-height: 1.25;
+      margin-bottom: 1.4rem;
+      color: var(--text);
+    }
+
+    .section-body {
+      color: var(--muted);
+      font-size: 1.05rem;
+      font-weight: 300;
+      max-width: 54ch;
+    }
+
+    /* ── About card ── */
+    .about-card {
+      background: var(--card);
+      border: 1px solid rgba(232, 201, 176, 0.6);
+      border-radius: 24px;
+      padding: 3rem;
+      box-shadow: 0 2px 32px var(--shadow);
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .about-card blockquote {
+      font-family: var(--font-display);
+      font-size: clamp(1.2rem, 3vw, 1.7rem);
+      font-style: italic;
+      font-weight: 400;
+      color: var(--text);
+      line-height: 1.45;
+      border-left: 3px solid var(--peach);
+      padding-left: 1.4rem;
+      margin-bottom: 1.8rem;
+    }
+
+    /* ── Steps section ── */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 1.2rem;
+      margin-top: 2.5rem;
+    }
+
+    .step-card {
+      background: var(--card);
+      border: 1px solid rgba(232, 201, 176, 0.5);
+      border-radius: 20px;
+      padding: 1.8rem 1.4rem;
+      text-align: center;
+      box-shadow: 0 2px 16px var(--shadow);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .step-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 28px var(--shadow);
+    }
+
+    .step-num {
+      display: inline-flex;
+      width: 2.2rem;
+      height: 2.2rem;
+      align-items: center;
+      justify-content: center;
+      background: rgba(201, 123, 99, 0.12);
+      color: var(--rose);
+      font-size: 0.85rem;
+      font-weight: 600;
+      border-radius: 50%;
+      margin-bottom: 0.9rem;
+    }
+
+    .step-text {
+      font-size: 0.92rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* ── Notice strip ── */
+    .notice {
+      background: rgba(232, 201, 176, 0.22);
+      border: 1px solid rgba(232, 201, 176, 0.55);
+      border-radius: 14px;
+      padding: 1.2rem 1.6rem;
+      display: flex;
+      gap: 0.8rem;
+      align-items: flex-start;
+      max-width: 780px;
+      margin: 0 auto 2rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .notice-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 0.05rem; }
+
+    /* ── Why section ── */
+    .why-section {
+      text-align: center;
+      padding: 4rem 1.5rem 5rem;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .why-section .section-title {
+      font-size: clamp(1.5rem, 3.5vw, 2.1rem);
+    }
+
+    /* ── Divider ── */
+    .divider {
+      width: 48px;
+      height: 2px;
+      background: var(--peach);
+      border-radius: 100px;
+      margin: 2.5rem auto;
+    }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center;
+      padding: 2.5rem 1.5rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+      border-top: 1px solid rgba(232, 201, 176, 0.4);
+    }
+
+    footer a {
+      color: var(--rose);
+      text-decoration: none;
+    }
+
+    footer a:hover { text-decoration: underline; }
+
+    /* ── Popup modal ── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(59, 43, 34, 0.45);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      padding: 1.5rem;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal {
+      background: var(--card);
+      border: 1px solid rgba(232, 201, 176, 0.7);
+      border-radius: 28px;
+      padding: 2.8rem 2.4rem 2.4rem;
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 12px 60px rgba(120, 70, 50, 0.2);
+      transform: translateY(16px) scale(0.97);
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .modal-overlay.open .modal {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-emoji {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      display: block;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    .modal-title {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 0.75rem;
+    }
+
+    .modal-body {
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.65;
+      margin-bottom: 1.8rem;
+    }
+
+    .modal-tag {
+      display: inline-block;
+      background: rgba(201, 123, 99, 0.1);
+      color: var(--rose);
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0.35rem 0.9rem;
+      border-radius: 100px;
+      margin-bottom: 1.8rem;
+    }
+
+    .btn-close {
+      background: transparent;
+      border: 1.5px solid rgba(201, 123, 99, 0.35);
+      color: var(--muted);
+      padding: 0.65rem 1.8rem;
+      border-radius: 100px;
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+    }
+
+    .btn-close:hover {
+      border-color: var(--rose);
+      color: var(--rose);
+      background: rgba(201, 123, 99, 0.05);
+    }
+
+    /* ── Scroll reveal ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.75s ease, transform 0.75s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ── Keyframes ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0);    }
+    }
+
+    @keyframes pulseRing {
+      0%   { opacity: 0.6; transform: scale(1);    }
+      50%  { opacity: 0;   transform: scale(1.18); }
+      100% { opacity: 0.6; transform: scale(1);    }
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0);   }
+      50%       { transform: translateY(-8px); }
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 600px) {
+      .about-card { padding: 2rem 1.5rem; }
+      .steps-grid { grid-template-columns: 1fr 1fr; }
+      .hero { min-height: 80vh; gap: 1.6rem; }
+    }
+
+    @media (max-width: 380px) {
+      .steps-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page">
+
+    <!-- Nav -->
+    <nav>
+      <span class="nav-logo">just be heard ✦</span>
+    </nav>
+
+    <!-- Hero -->
+    <section class="hero" id="top">
+      <div class="hero-eyebrow"><span>🌿</span> A small social experiment</div>
+
+      <h1 class="hero-title">
+        Talk to Someone,<br>Just to <em>Feel Heard</em>
+      </h1>
+
+      <p class="hero-subtitle">
+        Anonymous 1:1 voice conversations. No judgment. No pressure.<br>Just a real human on the other side, listening.
+      </p>
+
+      <button class="btn-talk" id="talkBtn" aria-label="Start talking">
+        <span class="btn-icon">🎧</span> Talk Now
+      </button>
+
+      <p class="hero-note">Free · Anonymous · No account needed</p>
+    </section>
+
+    <!-- About -->
+    <section id="about" style="padding-top: 0;">
+      <div class="about-card reveal">
+        <div class="section-label">What this is</div>
+        <blockquote>
+          "Sometimes you don't need advice. You just need someone to listen."
+        </blockquote>
+        <p class="section-body">
+          This is a small experiment where you can talk freely about anything — your day, random thoughts, stress, or just whatever's on your mind. No agenda. No scripts. Just a quiet space to be heard.
+        </p>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- How it works -->
+    <section id="how" style="padding-top: 2rem;">
+      <div style="text-align: center;" class="reveal">
+        <div class="section-label">How it works</div>
+        <h2 class="section-title">Four simple steps</h2>
+      </div>
+
+      <div class="steps-grid">
+        <div class="step-card reveal" style="transition-delay: 0.05s">
+          <div class="step-num">1</div>
+          <p class="step-text">Click <strong>"Talk Now"</strong> to enter the queue</p>
+        </div>
+        <div class="step-card reveal" style="transition-delay: 0.15s">
+          <div class="step-num">2</div>
+          <p class="step-text">Get connected to a <strong>real listener</strong> anonymously</p>
+        </div>
+        <div class="step-card reveal" style="transition-delay: 0.25s">
+          <div class="step-num">3</div>
+          <p class="step-text">Talk for <strong>a few minutes</strong> about anything</p>
+        </div>
+        <div class="step-card reveal" style="transition-delay: 0.35s">
+          <div class="step-num">4</div>
+          <p class="step-text"><strong>Leave whenever</strong> you want — no strings attached</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- Notice -->
+    <div class="notice reveal" style="padding-left: 1.5rem; padding-right: 1.5rem; max-width: 780px; margin: 0 auto 0;">
+      <span class="notice-icon">⚠️</span>
+      <span><strong style="color: var(--text);">Heads up:</strong> This is not therapy, counseling, or medical advice. It's casual human conversation — like talking to a stranger at a coffee shop who actually listens.</span>
+    </div>
+
+    <!-- Why section -->
+    <div class="why-section">
+      <div class="reveal">
+        <div class="section-label">Why this exists</div>
+        <h2 class="section-title">A question worth testing</h2>
+        <p class="section-body" style="margin: 0 auto;">
+          I wanted to explore a simple idea: <em>do people feel better just by talking to an unknown, non-judgmental stranger?</em> No profiles, no followers, no clout. Just honest conversation and the feeling of being truly heard.
+        </p>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+      <p>Built as a <strong>social experiment</strong> &nbsp;·&nbsp; No data stored &nbsp;·&nbsp; Made with ♥ and curiosity</p>
+    </footer>
+
+  </div>
+
+  <!-- Modal Popup -->
+  <div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <span class="modal-emoji">🎧</span>
+      <div class="modal-tag">Experiment Mode</div>
+      <h2 class="modal-title" id="modalTitle">Coming Soon</h2>
+      <p class="modal-body">
+        The listener network is being set up. Drop your email below (or just close this) — we'll reach out when the first session goes live.
+      </p>
+      <button class="btn-close" id="closeModal">Close for now</button>
+    </div>
+  </div>
+
+  <script>
+    // ── Modal toggle ──
+    const talkBtn     = document.getElementById('talkBtn');
+    const modalOverlay = document.getElementById('modalOverlay');
+    const closeModal  = document.getElementById('closeModal');
+
+    function openModal() {
+      modalOverlay.classList.add('open');
+      document.body.style.overflow = 'hidden';
+      closeModal.focus();
+    }
+
+    function closeModalFn() {
+      modalOverlay.classList.remove('open');
+      document.body.style.overflow = '';
+      talkBtn.focus();
+    }
+
+    talkBtn.addEventListener('click', openModal);
+    closeModal.addEventListener('click', closeModalFn);
+
+    modalOverlay.addEventListener('click', (e) => {
+      if (e.target === modalOverlay) closeModalFn();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modalOverlay.classList.contains('open')) closeModalFn();
+    });
+
+    // ── Scroll reveal ──
+    const reveals = document.querySelectorAll('.reveal');
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    reveals.forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
